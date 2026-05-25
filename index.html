@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcuaX — Ecuaciones 1.º Grado · 2.º ESO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:ital,wght@0,300;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#04070f;--panel:rgba(8,18,40,.93);--border:rgba(80,180,255,.22);
+      --gold:#f5c842;--accent:#38bdf8;--green:#22d3a0;--red:#f87171;--purple:#a78bfa;--orange:#fb923c}
+    body{font-family:'Exo 2',sans-serif;background:var(--bg);color:#e2f0ff;min-height:100vh;overflow-x:hidden}
+    #sf{position:fixed;inset:0;z-index:0;pointer-events:none;
+      background:radial-gradient(ellipse at 20% 30%,#0a1a4a 0%,#04070f 60%),
+                 radial-gradient(ellipse at 80% 70%,#0d0a2a 0%,transparent 55%)}
+    .star{position:absolute;border-radius:50%;background:#fff;animation:tw var(--dur) var(--del) infinite}
+    @keyframes tw{0%,100%{opacity:.12;transform:scale(1)}50%{opacity:1;transform:scale(1.5)}}
+    .neb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;animation:drift 20s ease-in-out infinite}
+    @keyframes drift{0%,100%{transform:translate(0,0)scale(1)}50%{transform:translate(25px,-18px)scale(1.06)}}
+    #app{position:relative;z-index:1}
+    .screen{display:none}.screen.active{display:flex;flex-direction:column;min-height:100vh}
+    /* HUD */
+    .hud{display:flex;align-items:center;justify-content:space-between;padding:.55rem 1.4rem;
+      background:rgba(4,10,28,.96);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:.4rem}
+    .hud-t{font-family:'Orbitron',sans-serif;font-size:.82rem;color:var(--accent);letter-spacing:.12em}
+    .hud-s{display:flex;gap:.9rem;align-items:center;font-size:.8rem}
+    .hstat{display:flex;align-items:center;gap:.3rem;color:#94a3b8}.hstat span{color:var(--gold);font-weight:700}
+    .bhud{background:transparent;border:1px solid var(--border);color:#94a3b8;padding:.28rem .7rem;
+      border-radius:.4rem;cursor:pointer;font-size:.72rem;font-family:'Exo 2',sans-serif;transition:all .2s}
+    .bhud:hover{border-color:var(--accent);color:var(--accent)}
+    /* INTRO */
+    #si{align-items:center;justify-content:center;padding:2rem;text-align:center}
+    .logo{font-size:5rem;animation:op 3s ease-in-out infinite}
+    @keyframes op{0%,100%{filter:drop-shadow(0 0 18px #38bdf8)}50%{filter:drop-shadow(0 0 48px #a78bfa)}}
+    .gtitle{font-family:'Orbitron',sans-serif;font-size:clamp(1.6rem,5vw,3rem);font-weight:900;
+      background:linear-gradient(135deg,#38bdf8,#a78bfa,#f5c842);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:.05em;line-height:1.1;margin-bottom:.3rem}
+    .gsub{font-size:.9rem;color:#7dd3fc;letter-spacing:.18em;text-transform:uppercase;margin-bottom:2rem}
+    .mcard{background:var(--panel);border:1px solid var(--border);border-radius:1.2rem;padding:1.5rem 2rem;
+      max-width:580px;width:100%;box-shadow:0 0 60px rgba(56,189,248,.07),inset 0 1px 0 rgba(255,255,255,.05);margin-bottom:1.5rem}
+    .mcard h3{font-family:'Orbitron',sans-serif;font-size:.72rem;color:var(--accent);letter-spacing:.2em;margin-bottom:.9rem}
+    .mtext{font-size:.87rem;color:#cbd5e1;line-height:1.75}
+    .nform{display:flex;flex-direction:column;align-items:center;gap:.75rem;width:100%;max-width:360px}
+    .nform label{font-size:.78rem;color:#7dd3fc;letter-spacing:.15em;align-self:flex-start}
+    .ninp{width:100%;padding:.82rem 1.1rem;background:rgba(4,14,40,.9);border:1px solid var(--border);
+      border-radius:.75rem;color:#e2f0ff;font-family:'Exo 2',sans-serif;font-size:1rem;transition:border-color .2s,box-shadow .2s}
+    .ninp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.14)}
+    .blaunch{padding:.95rem 2.4rem;border-radius:.85rem;background:linear-gradient(135deg,#0ea5e9,#6366f1);
+      border:none;color:#fff;font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;
+      box-shadow:0 0 30px rgba(56,189,248,.3);transition:all .25s;letter-spacing:.08em}
+    .blaunch:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(56,189,248,.5)}
+    .blaunch:disabled{opacity:.38;cursor:not-allowed;transform:none}
+    /* MAP */
+    .mapinner{flex:1;padding:1.5rem}
+    .maptitle{font-family:'Orbitron',sans-serif;font-size:.95rem;color:var(--gold);letter-spacing:.14em;margin-bottom:1.4rem;text-align:center}
+    .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;max-width:1020px;margin:0 auto}
+    .scard{background:var(--panel);border:1px solid var(--border);border-radius:1.2rem;padding:1.4rem;
+      cursor:pointer;transition:all .3s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden}
+    .scard:hover{transform:translateY(-6px)scale(1.02)}
+    .scard.done{border-color:rgba(34,211,160,.4)}
+    .semo{font-size:2.4rem;margin-bottom:.5rem;display:block}
+    .sname{font-family:'Orbitron',sans-serif;font-size:.88rem;font-weight:700;margin-bottom:.18rem}
+    .ssub{font-size:.75rem;color:#64748b;margin-bottom:.7rem}
+    .scnt{font-size:.76rem;color:#94a3b8}
+    .sdots{display:flex;gap:2px;margin-top:.45rem;flex-wrap:wrap}
+    .sdot{width:9px;height:9px;border-radius:50%;background:#1e293b;transition:background .3s}
+    .sdot.on{background:var(--gold);box-shadow:0 0 5px var(--gold)}
+    .sbadge{position:absolute;top:.9rem;right:.9rem;font-size:1.1rem;animation:fb 2.5s ease-in-out infinite}
+    @keyframes fb{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    .maptotal{text-align:center;padding:1rem;font-size:.82rem;color:#64748b}
+    /* THEORY */
+    .thinner{flex:1;display:flex;flex-direction:column;align-items:center;padding:1.5rem}
+    .thpanel{background:var(--panel);border:1px solid var(--border);border-radius:1.2rem;padding:1.8rem 2rem;
+      max-width:740px;width:100%;margin-bottom:1.4rem;box-shadow:0 0 40px rgba(56,189,248,.05)}
+    .thhdr{font-family:'Orbitron',sans-serif;font-size:.72rem;letter-spacing:.2em;color:var(--accent);margin-bottom:1.1rem}
+    .thbody{font-size:.88rem;color:#cbd5e1;line-height:1.85}
+    .thbody h4{color:var(--gold);font-family:'Orbitron',sans-serif;letter-spacing:.08em;font-size:.76rem;margin:1.3rem 0 .5rem;text-transform:uppercase}
+    .thbody p{margin-bottom:.55rem}
+    .thbody strong{color:#e2f0ff}.thbody em{color:#7dd3fc}
+    .tbox{background:rgba(56,189,248,.07);border-left:3px solid var(--accent);border-radius:0 .6rem .6rem 0;padding:.8rem 1rem;margin:.7rem 0;font-size:.85rem}
+    .tbox.gold{background:rgba(245,200,66,.07);border-color:var(--gold)}
+    .tbox.green{background:rgba(34,211,160,.07);border-color:var(--green)}
+    .trow{display:flex;align-items:baseline;gap:.6rem;margin:.3rem 0}
+    .tarr{color:var(--accent);flex-shrink:0;font-weight:700}
+    .ttbl{border-collapse:collapse;width:100%;margin:.5rem 0}
+    .ttbl td,.ttbl th{border:1px solid var(--border);padding:.38rem .7rem;font-size:.8rem;text-align:left}
+    .ttbl th{background:rgba(56,189,248,.09);color:var(--accent);font-family:'Orbitron',sans-serif;font-size:.67rem;letter-spacing:.08em}
+    .ttbl td:first-child{color:#7dd3fc}
+    .bstart{padding:.88rem 2.4rem;border-radius:.85rem;background:linear-gradient(135deg,#22d3a0,#38bdf8);
+      border:none;color:#04070f;font-family:'Orbitron',sans-serif;font-size:.9rem;font-weight:700;
+      cursor:pointer;box-shadow:0 0 28px rgba(34,211,160,.28);transition:all .25s;letter-spacing:.08em}
+    .bstart:hover{transform:translateY(-2px);box-shadow:0 0 48px rgba(34,211,160,.5)}
+    /* EXERCISE */
+    .exbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.3rem}
+    .ptrak{width:100%;max-width:680px;margin-bottom:1.3rem}
+    .pinfo{display:flex;justify-content:space-between;font-size:.75rem;color:#64748b;margin-bottom:.35rem}
+    .pbar{height:4px;background:#1e293b;border-radius:2px;overflow:hidden}
+    .pfill{height:100%;background:linear-gradient(90deg,var(--accent),var(--purple));transition:width .4s ease}
+    .qpanel{background:var(--panel);border:1px solid var(--border);border-radius:1.2rem;padding:1.8rem 2rem;
+      max-width:680px;width:100%;margin-bottom:1rem;box-shadow:0 0 40px rgba(56,189,248,.05)}
+    .qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem;font-size:.73rem;color:#64748b}
+    .qsec{color:var(--accent);font-family:'Orbitron',sans-serif;letter-spacing:.1em}
+    .adots{display:flex;gap:.35rem}
+    .adot{width:8px;height:8px;border-radius:50%;background:#1e293b;transition:background .3s}
+    .adot.used{background:var(--red)}
+    .qtxt{font-size:1.02rem;line-height:1.65;color:#e2f0ff}
+    /* MC options */
+    .ogrid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;max-width:680px;width:100%;margin-bottom:.8rem}
+    @media(max-width:540px){.ogrid{grid-template-columns:1fr}}
+    .obtn{padding:.88rem 1.1rem;border-radius:.8rem;background:rgba(8,18,40,.8);border:1px solid var(--border);
+      color:#cbd5e1;font-family:'Exo 2',sans-serif;font-size:.87rem;cursor:pointer;text-align:left;line-height:1.45;transition:all .18s}
+    .obtn:hover:not(:disabled){border-color:var(--accent);background:rgba(56,189,248,.07);color:#e2f0ff}
+    .obtn.ok{border-color:var(--green);background:rgba(34,211,160,.1);color:#e2f0ff}
+    .obtn.wrong{border-color:var(--red);background:rgba(248,113,113,.08)}
+    .obtn:disabled{cursor:not-allowed}
+    /* INPUT answer area */
+    .iarea{display:none;flex-direction:column;align-items:flex-start;max-width:680px;width:100%;gap:.5rem;margin-bottom:.8rem}
+    .irow{display:flex;align-items:center;gap:.6rem;width:100%;flex-wrap:wrap}
+    .ilabel{font-size:1rem;color:#94a3b8;flex-shrink:0;font-style:italic}
+    .ainp{flex:1;max-width:220px;padding:.82rem 1.1rem;background:rgba(4,14,40,.9);
+      border:1px solid var(--border);border-radius:.75rem;color:#e2f0ff;
+      font-family:'Exo 2',sans-serif;font-size:1.1rem;transition:border-color .2s,box-shadow .2s}
+    .ainp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.14)}
+    .ainp.ok{border-color:var(--green);box-shadow:0 0 0 2px rgba(34,211,160,.2)}
+    .ainp.wrong{border-color:var(--red);box-shadow:0 0 0 2px rgba(248,113,113,.2)}
+    .ainp:disabled{opacity:.5;cursor:not-allowed}
+    .bcheck{padding:.82rem 1.4rem;border-radius:.75rem;background:linear-gradient(135deg,#0ea5e9,#6366f1);
+      border:none;color:#fff;font-family:'Orbitron',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;transition:all .2s}
+    .bcheck:hover:not(:disabled){transform:translateY(-1px)}
+    .bcheck:disabled{opacity:.4;cursor:not-allowed}
+    .ihelp{font-size:.72rem;color:#475569}
+    .hint-box{background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.35);border-radius:.7rem;
+      padding:.7rem 1rem;font-size:.84rem;color:#c4b5fd;max-width:680px;width:100%;display:none}
+    /* Feedback */
+    .fbpanel{max-width:680px;width:100%;border-radius:.8rem;padding:.9rem 1.1rem;
+      font-size:.85rem;line-height:1.55;display:none;margin-bottom:.5rem}
+    .fbpanel.ok{background:rgba(34,211,160,.09);border:1px solid rgba(34,211,160,.28);color:var(--green)}
+    .fbpanel.wrong{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.28);color:var(--red)}
+    .stars-row{display:flex;gap:.25rem;margin-top:.4rem}
+    .si{font-size:1.3rem}.si.dim{opacity:.2}
+    .bnext{padding:.8rem 1.9rem;border-radius:.75rem;background:linear-gradient(135deg,#0ea5e9,#6366f1);
+      border:none;color:#fff;font-family:'Orbitron',sans-serif;font-size:.82rem;font-weight:700;
+      cursor:pointer;transition:all .2s;margin-top:.8rem;display:none}
+    .bnext:hover{transform:translateY(-2px)}
+    .bexmap{background:transparent;border:1px solid var(--border);color:#64748b;padding:.28rem .7rem;
+      border-radius:.4rem;cursor:pointer;font-size:.72rem;font-family:'Exo 2',sans-serif;transition:all .2s}
+    .bexmap:hover{border-color:var(--red);color:var(--red)}
+    /* RESULTS */
+    #sr{align-items:center;justify-content:center;padding:2rem}
+    .rcard{background:var(--panel);border:1px solid var(--border);border-radius:1.5rem;
+      padding:2.5rem 2rem;max-width:580px;width:100%;text-align:center;box-shadow:0 0 80px rgba(56,189,248,.1)}
+    .rtrophy{font-size:4rem;margin-bottom:1rem;animation:op 2s ease-in-out infinite}
+    .rtitle{font-family:'Orbitron',sans-serif;font-size:1.35rem;color:var(--gold);margin-bottom:.25rem}
+    .rname{font-size:1rem;color:#7dd3fc;margin-bottom:1.4rem}
+    .rstats{display:flex;justify-content:center;gap:1.2rem;margin-bottom:1.4rem;flex-wrap:wrap}
+    .rstat{background:rgba(4,14,40,.8);border:1px solid var(--border);border-radius:.8rem;padding:.75rem 1.1rem;min-width:85px}
+    .rlbl{font-size:.62rem;color:#64748b;letter-spacing:.1em;text-transform:uppercase}
+    .rval{font-size:1.35rem;color:var(--gold);font-weight:700;margin-top:.15rem}
+    .rgrade{font-size:1.5rem;font-weight:900;margin-bottom:1.4rem;font-family:'Orbitron',sans-serif}
+    .bdip{padding:.88rem 1.9rem;border-radius:.75rem;background:linear-gradient(135deg,#f5c842,#fb923c);
+      border:none;color:#04070f;font-family:'Orbitron',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;margin:.35rem}
+    .bdip:hover{transform:translateY(-2px)}
+    .bback{padding:.88rem 1.9rem;border-radius:.75rem;background:transparent;border:1px solid var(--border);
+      color:#94a3b8;font-family:'Orbitron',sans-serif;font-size:.82rem;cursor:pointer;transition:all .2s;margin:.35rem}
+    .bback:hover{border-color:var(--accent);color:var(--accent)}
+    .pending-msg{font-size:.82rem;color:#64748b;margin:.8rem 0;line-height:1.5}
+    /* Burst */
+    .pburst{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:9999;animation:burst .8s ease-out forwards}
+    @keyframes burst{from{transform:translate(0,0)scale(1);opacity:1}to{transform:translate(var(--tx),var(--ty))scale(0);opacity:0}}
+    /* KaTeX */
+    .katex{font-size:1em}.qtxt .katex{font-size:1.07em}.obtn .katex{font-size:.93em}.thbody .katex{font-size:.91em}.katex-display{margin:.4em 0}
+  </style>
+</head>
+<body>
+<div id="sf"></div>
+<div id="app">
+  <!-- INTRO -->
+  <div id="si" class="screen active">
+    <div class="logo">⚖️</div>
+    <div class="gtitle">ECUAX</div>
+    <div class="gsub">Ecuaciones de 1.º Grado · 2.º ESO · IES Martín Rivero</div>
+    <div class="mcard">
+      <h3>◈ MISIÓN</h3>
+      <p class="mtext">Domina las ecuaciones de primer grado desde sus definiciones hasta la resolución de problemas.
+        Recorre <strong><span id="introSecCnt">7</span> sectores</strong> — cada uno con teoría y ejemplos antes de los ejercicios.<br><br>
+        ⭐ 1.ª respuesta correcta → 3 estrellas &nbsp;·&nbsp; 2.ª → 2 &nbsp;·&nbsp; 3.ª en adelante → 1<br>
+        🎓 El diploma PDF se genera al <strong>completar todos los sectores</strong>.</p>
+    </div>
+    <div class="nform">
+      <label>NOMBRE DEL EXPLORADOR/A</label>
+      <input class="ninp" id="nameInput" type="text" placeholder="Escribe tu nombre..." maxlength="30">
+      <button class="blaunch" id="btnLaunch" disabled onclick="launch()">🚀 INICIAR MISIÓN</button>
+    </div>
+  </div>
+  <!-- MAP -->
+  <div id="sm" class="screen">
+    <div class="hud">
+      <span class="hud-t">⚖️ ECUAX</span>
+      <div class="hud-s">
+        <div class="hstat">🌟 <span id="hS">0</span></div>
+        <div class="hstat">🛸 <span id="hSec">0</span>/<span id="hSecTotal">7</span></div>
+        <div class="hstat" id="hName" style="color:#7dd3fc;font-style:italic"></div>
+      </div>
+    </div>
+    <div class="mapinner">
+      <div class="maptitle">◈ MAPA DE SECTORES</div>
+      <div class="sgrid" id="sgrid"></div>
+      <div class="maptotal" id="maptotal"></div>
+    </div>
+  </div>
+  <!-- THEORY -->
+  <div id="sth" class="screen">
+    <div class="hud">
+      <span class="hud-t">⚖️ ECUAX — <span id="thSecName" style="color:var(--gold)"></span></span>
+      <div class="hud-s">
+        <div class="hstat">🌟 <span id="thS">0</span></div>
+        <button class="bhud" onclick="showMap()">← MAPA</button>
+      </div>
+    </div>
+    <div class="thinner">
+      <div class="thpanel">
+        <div class="thhdr" id="thHdr">TEORÍA Y EJEMPLOS</div>
+        <div class="thbody" id="thBody"></div>
+      </div>
+      <button class="bstart" onclick="startExs()">🚀 ¡COMENZAR EJERCICIOS!</button>
+    </div>
+  </div>
+  <!-- EXERCISE -->
+  <div id="sex" class="screen">
+    <div class="hud">
+      <span class="hud-t">⚖️ ECUAX</span>
+      <div class="hud-s">
+        <div class="hstat">🌟 <span id="exS">0</span></div>
+        <button class="bexmap" onclick="exitToMap()">← MAPA</button>
+      </div>
+    </div>
+    <div class="exbody">
+      <div class="ptrak">
+        <div class="pinfo">
+          <span id="pSec" style="color:var(--accent);font-family:'Orbitron',sans-serif;font-size:.72rem;letter-spacing:.1em"></span>
+          <span id="pCnt"></span>
+        </div>
+        <div class="pbar"><div class="pfill" id="pfill" style="width:0%"></div></div>
+      </div>
+      <div class="qpanel">
+        <div class="qmeta"><span class="qsec" id="qSec"></span><div class="adots" id="adots"></div></div>
+        <div class="qtxt" id="qtxt"></div>
+      </div>
+      <!-- MC -->
+      <div class="ogrid" id="ogrid"></div>
+      <!-- Input mode -->
+      <div class="iarea" id="iarea">
+        <div class="irow">
+          <span class="ilabel" id="ilabel">Solución:</span>
+          <input class="ainp" id="ainp" type="text" placeholder="Tu respuesta..." autocomplete="off">
+          <button class="bcheck" id="bcheck" onclick="checkInput()">✓ COMPROBAR</button>
+        </div>
+        <div class="ihelp">Acepta enteros, decimales (coma o punto) y fracciones (ej: 3/5 o -1/2)</div>
+      </div>
+      <div class="hint-box" id="hintBox"></div>
+      <div class="fbpanel" id="fbp"></div>
+      <button class="bnext" id="bnext" onclick="nextEx()">SIGUIENTE →</button>
+    </div>
+  </div>
+  <!-- RESULTS -->
+  <div id="sr" class="screen">
+    <div class="rcard">
+      <div class="rtrophy" id="rTrophy">🏆</div>
+      <div class="rtitle" id="rTitle">SECTOR COMPLETADO</div>
+      <div class="rname" id="rName"></div>
+      <div class="rstats">
+        <div class="rstat"><div class="rlbl">Estrellas</div><div class="rval" id="rStars">—</div></div>
+        <div class="rstat"><div class="rlbl">Puntuación</div><div class="rval" id="rPct">—</div></div>
+        <div class="rstat"><div class="rlbl">Sectores</div><div class="rval" id="rSec">—</div></div>
+      </div>
+      <div class="rgrade" id="rGrade"></div>
+      <div id="rBtns"></div>
+    </div>
+  </div>
+</div>
+<script>
+const SECTORS=[
+{id:0,name:'CONCEPTOS',emoji:'📐',sub:'Definiciones y partes de una ecuación',color:'#38bdf8',inputMode:false,
+theory:`<h4>¿Qué es una ecuación?</h4>
+<p>Una <strong>ecuación</strong> es una <em>igualdad entre dos expresiones algebraicas no equivalentes</em> que contiene al menos una <strong>incógnita</strong> (letra cuyo valor desconocemos).</p>
+<div class="tbox">Ejemplo: \\(\\quad 3x + 5 = 11 \\quad\\) ← ecuación de primer grado</div>
+<h4>Partes de una ecuación</h4>
+<p>En la ecuación \\(3x + 5 = 11\\):</p>
+<div class="tbox gold">
+<div class="trow"><span class="tarr">▸</span><span><strong>Primer miembro</strong>: expresión a la izquierda del "=" → \\(3x + 5\\)</span></div>
+<div class="trow"><span class="tarr">▸</span><span><strong>Segundo miembro</strong>: expresión a la derecha del "=" → \\(11\\)</span></div>
+<div class="trow"><span class="tarr">▸</span><span><strong>Términos</strong>: cada sumando → \\(3x\\), \\(+5\\), \\(11\\)</span></div>
+<div class="trow"><span class="tarr">▸</span><span><strong>Incógnita</strong>: la letra \\(x\\) (valor desconocido)</span></div></div>
+<h4>Grado de una ecuación</h4>
+<p>El <strong>grado</strong> es el mayor exponente de la incógnita.</p>
+<table class="ttbl"><tr><th>Tipo</th><th>Ejemplo</th><th>Grado</th></tr>
+<tr><td>Primer grado ← <em>esto estudiaremos</em></td><td>\\(5x - 2 = 13\\)</td><td>1</td></tr>
+<tr><td>Segundo grado</td><td>\\(x^2 + 3x = 7\\)</td><td>2</td></tr></table>
+<h4>Solución de una ecuación</h4>
+<p>La <strong>solución</strong> (o raíz) es un <em>número real</em> que, al sustituirlo en la incógnita, <em>verifica la ecuación</em>, es decir, convierte la igualdad en verdadera.</p>
+<div class="tbox green">
+<div class="trow"><span class="tarr">▸</span><span>En \\(3x+5=11\\): probamos \\(x=2\\) → \\(3(2)+5=6+5=11\\) ✓ → <strong>\\(x=2\\) es la solución</strong></span></div></div>
+<h4>Ejemplo completo</h4>
+<div class="tbox"><div class="trow"><span class="tarr">→</span><span>Ecuación: \\(2x+3=7\\) &nbsp;·&nbsp; 1.er miembro: \\(2x+3\\) &nbsp;·&nbsp; 2.º miembro: \\(7\\) &nbsp;·&nbsp; Grado: 1</span></div>
+<div class="trow"><span class="tarr">→</span><span>Solución: \\(x=2\\), porque \\(2(2)+3=4+3=7\\) ✓</span></div></div>`,
+exercises:[
+{q:'Una ecuación algebraica es...',
+ opts:['Una igualdad entre dos expresiones no equivalentes con al menos una incógnita','Una expresión algebraica sin incógnitas','Una desigualdad entre dos expresiones','Cualquier expresión con letras'],
+ a:0,hint:'Una ecuación SIEMPRE contiene el signo "=" y al menos una letra cuyo valor desconocemos.',exp:'Una ecuación es una <em>igualdad entre dos expresiones no equivalentes</em> con al menos una incógnita.'},
+{q:'En \\(3x+5=11\\), el <strong>primer miembro</strong> es...',
+ opts:['\\(11\\)','\\(5\\)','\\(3x+5\\)','\\(3x\\)'],
+ a:2,hint:'Los dos miembros están separados por el signo "=". El primero es lo que queda a la izquierda.',exp:'El primer miembro es lo que está a la izquierda del "=" → \\(3x+5\\).'},
+{q:'¿Cuál es el <strong>grado</strong> de \\(5x-2=13\\)?',
+ opts:['Grado 2','Grado 5','Grado 0','Grado 1'],
+ a:3,hint:'El grado es el mayor exponente de la incógnita. En \\(5x\\), la x está elevada a...',exp:'El grado es el mayor exponente de la incógnita. \\(x=x^1\\), así que es grado 1.'},
+{q:'En \\(4x-1=2x+5\\), ¿cuántos términos tiene el <strong>primer miembro</strong>?',
+ opts:['2 términos','3 términos','4 términos','1 término'],
+ a:0,hint:'Mira solo lo que hay a la izquierda del "=": \\(4x-1\\). Cuenta cada parte separada por un + o −.',exp:'El primer miembro \\(4x-1\\) tiene dos términos: \\(4x\\) y \\(-1\\).'},
+{q:'Un número real es solución de una ecuación cuando...',
+ opts:['El primer miembro toma su valor máximo','Minimiza la diferencia entre los miembros','Siempre debe ser positivo','Al sustituirlo en la incógnita, verifica la ecuación (igualdad verdadera)'],
+ a:3,hint:'¿Qué significa "verificar" una ecuación? Prueba a sustituir el número y comprueba si los dos miembros dan lo mismo.',exp:'La solución es un número real que, al sustituirlo en la incógnita, <em>verifica la ecuación</em>.'},
+{q:'¿Es \\(x=-2\\) solución de \\(3x+6=0\\)?',
+ opts:['No: \\(3(-2)+6=-12\\neq0\\)','No: x debe ser positiva','Sí: \\(3(-2)+6=-6+6=0\\) ✓','Solo si x es negativa'],
+ a:2,hint:'Sustituye x=−2 en \\(3x+6\\): calcula primero 3×(−2) y luego suma 6.',exp:'\\(3(-2)+6=-6+6=0\\) ✓. Los miembros coinciden → \\(x=-2\\) SÍ es solución.'}
+]},
+
+{id:1,name:'PROPIEDADES',emoji:'⚖️',sub:'Propiedades de las igualdades',color:'#a78bfa',inputMode:false,
+theory:`<h4>Propiedades de las igualdades</h4>
+<p>Si \\(A=B\\), podemos aplicar estas operaciones a <strong>ambos miembros</strong> sin que la igualdad deje de ser verdadera:</p>
+<table class="ttbl"><tr><th>Propiedad</th><th>Fórmula</th><th>Para qué sirve</th></tr>
+<tr><td>Suma</td><td>\\(A+c=B+c\\)</td><td>Permite que un término que <strong>resta</strong> en un miembro pase <strong>sumando</strong> al otro miembro</td></tr>
+<tr><td>Resta</td><td>\\(A-c=B-c\\)</td><td>Permite que un término que <strong>suma</strong> en un miembro pase <strong>restando</strong> al otro miembro</td></tr>
+<tr><td>Multiplicación</td><td>\\(A\\cdot c=B\\cdot c\\)</td><td>Permite que un término que <strong>divide a un miembro entero</strong> pase <strong>multiplicando a todo el otro miembro</strong></td></tr>
+<tr><td>División</td><td>\\(A/c=B/c\\) &nbsp;(c ≠ 0)</td><td>Permite que un término que <strong>multiplica a todo un miembro</strong> pase <strong>dividiendo a todo el otro miembro</strong></td></tr></table>
+<div class="tbox green"><strong>Regla práctica:</strong> lo que suma pasa restando; lo que multiplica, pasa dividiendo y viceversa.</div>
+<h4>Ejemplos resueltos</h4>
+<div class="tbox"><p><strong>Resolver \\(x+5=12\\):</strong></p>
+<div class="trow"><span class="tarr">→</span><span>Restamos 5 a ambos miembros: \\(x+5-5=12-5\\Rightarrow x=7\\) ✓</span></div></div>
+<div class="tbox gold"><p><strong>Resolver \\(3x=12\\):</strong></p>
+<div class="trow"><span class="tarr">→</span><span>Dividimos entre 3: \\(3x/3=12/3\\Rightarrow x=4\\) ✓</span></div></div>
+<div class="tbox"><p><strong>Resolver \\(x/4=2\\):</strong></p>
+<div class="trow"><span class="tarr">→</span><span>Multiplicamos por 4: \\(x=8\\) ✓</span></div></div>`,
+exercises:[
+{q:'Para resolver \\(x+8=15\\), ¿qué hacemos con ambos miembros?',
+ opts:['Multiplicamos por 8','Restamos 8','Dividimos entre 8','Sumamos 15'],
+ a:1,hint:'Para eliminar el +8 que acompaña a x, aplica la operación contraria a la suma.',exp:'Restamos 8: \\(x+8-8=15-8\\Rightarrow x=7\\).'},
+{q:'Aplicando la operación correcta a \\(x+8=15\\) obtenemos...',
+ opts:['\\(x=7\\)','\\(x=23\\)','\\(x=-7\\)','\\(x=8\\)'],
+ a:0,hint:'Si restamos 8 a ambos miembros: \\(15-8=?\\)',exp:'\\(x+8-8=15-8\\Rightarrow x=7\\).'},
+{q:'Para resolver \\(3x=12\\), ¿qué es correcto?',
+ opts:['Restamos 3','Multiplicamos por 3','Dividimos entre 12','Dividimos entre 3'],
+ a:3,hint:'x está multiplicada por 3. La operación inversa de multiplicar es...',exp:'Dividimos entre 3: \\(3x/3=12/3\\Rightarrow x=4\\).'},
+{q:'Resuelve con propiedades: \\(x-4=9\\)',
+ opts:['\\(x=5\\)','\\(x=-5\\)','\\(x=13\\)','\\(x=-13\\)'],
+ a:2,hint:'Para eliminar el −4, suma 4 a ambos miembros.',exp:'Sumamos 4: \\(x-4+4=9+4\\Rightarrow x=13\\).'},
+{q:'Resuelve: \\(\\dfrac{x}{2}=6\\)',
+ opts:['\\(x=3\\)','\\(x=4\\)','\\(x=8\\)','\\(x=12\\)'],
+ a:3,hint:'x está dividida entre 2. La operación inversa de dividir es multiplicar.',exp:'Multiplicamos por 2: \\(x=12\\).'},
+{q:'Resuelve: \\(-3x=9\\)',
+ opts:['\\(x=-3\\)','\\(x=3\\)','\\(x=27\\)','\\(x=-27\\)'],
+ a:0,hint:'Divide ambos miembros entre −3. Recuerda: positivo entre negativo da negativo.',exp:'Dividimos entre −3: \\(x=9/(-3)=-3\\).'}
+]},
+
+{id:2,name:'MENTAL',emoji:'🧠',sub:'Ecuaciones de cálculo mental',color:'#22d3a0',inputMode:true,
+theory:`<h4>Ecuaciones mentales</h4>
+<p>La solución se puede encontrar <strong>de cabeza</strong>, aplicando las propiedades directamente.</p>
+<p>Pregúntate: <em>"¿Qué número real, al sustituirlo en la incógnita, verifica la ecuación?"</em></p>
+<div class="tbox green"><strong>Operación inversa:</strong><br>
+suma → resta &nbsp;·&nbsp; resta → suma &nbsp;·&nbsp; multiplica → divide &nbsp;·&nbsp; divide → multiplica</div>
+<h4>Ejemplos</h4>
+<div class="tbox">
+<div class="trow"><span class="tarr">▸</span><span>\\(x+1=0\\): quito +1 → \\(x=-1\\) &nbsp; (verif.: \\(-1+1=0\\) ✓)</span></div>
+<div class="trow"><span class="tarr">▸</span><span>\\(-3y=0\\): el único número que multiplicado por −3 da 0 es \\(y=0\\)</span></div>
+<div class="trow"><span class="tarr">▸</span><span>\\(5x-2=8\\) → \\(5x=10\\) → \\(x=2\\) ✓</span></div></div>
+<div class="tbox gold">💡 <strong>Escribe tu respuesta</strong> en el cuadro de texto. Puedes usar enteros, decimales (coma o punto) y fracciones (ej: <em>1/2</em>).</div>`,
+exercises:[
+{q:'Resuelve: \\(x+1=0\\)',n:-1,hint:'¿Qué operación inversa elimina el +1 del primer miembro para dejar x sola?',exp:'\\(x+1=0\\Rightarrow x=-1\\). Verif.: \\(-1+1=0\\) ✓'},
+{q:'Resuelve: \\(2x=6\\)',n:3,hint:'Si 2 por algo es 6, ¿qué operación inversa debes aplicar a ambos miembros?',exp:'\\(x=6/2=3\\). Verif.: \\(2\\cdot3=6\\) ✓'},
+{q:'Resuelve: \\(t-3=4\\)',n:7,hint:'¿Qué número debes añadir a ambos miembros para que t quede sola?',exp:'\\(t=4+3=7\\). Verif.: \\(7-3=4\\) ✓'},
+{q:'Resuelve: \\(-x=5\\)',n:-5,hint:'x está multiplicada por −1. ¿Qué operación te permite despejarla?',exp:'\\(-x=5\\Rightarrow x=-5\\). Verif.: \\(-(-5)=5\\) ✓'},
+{q:'Resuelve: \\(b+4=1\\)',n:-3,hint:'¿Qué debes hacer con el +4 para que b quede sola en el primer miembro?',exp:'\\(b=1-4=-3\\). Verif.: \\(-3+4=1\\) ✓'},
+{q:'Resuelve: \\(-3y=0\\)',n:0,hint:'Piensa: ¿existe algún número que multiplicado por cualquier valor dé siempre 0?',exp:'\\(-3y=0\\Rightarrow y=0\\). Verif.: \\(-3\\cdot0=0\\) ✓'},
+{q:'Resuelve: \\(2x=1\\)',n:0.5,hint:'Divide ambos miembros entre 2. El resultado puede escribirse como fracción.',exp:'\\(x=1/2=0{,}5\\). Verif.: \\(2\\cdot0{,}5=1\\) ✓'},
+{q:'Resuelve: \\(-3d=9\\)',n:-3,hint:'¿Entre qué número debes dividir ambos miembros para aislar d? Fíjate en su coeficiente.',exp:'\\(d=9/(-3)=-3\\). Verif.: \\(-3\\cdot(-3)=9\\) ✓'},
+{q:'Resuelve: \\(9=7+s\\)',n:2,hint:'¿Cuánto le falta a 7 para llegar a 9? Pasa el 7 al otro miembro.',exp:'\\(s=9-7=2\\). Verif.: \\(9=7+2\\) ✓'},
+{q:'Resuelve: \\(-x-5=7\\)',n:-12,hint:'Primer paso: suma 5 a ambos miembros para aislar el término con x.',exp:'\\(-x=12\\Rightarrow x=-12\\). Verif.: \\(-(-12)-5=12-5=7\\) ✓'}
+]},
+
+{id:3,name:'VERIFICACIÓN',emoji:'🔍',sub:'Comprobación de soluciones y ecuaciones básicas',color:'#fb923c',inputMode:true,
+theory:`<h4>Verificar una solución</h4>
+<p>Sustituimos la incógnita por el número y comprobamos que los dos miembros sean iguales. Recuerda que si el número es negativo deberás escribirlo entre paréntesis al sustituirlo por la incógnita.</p>
+<div class="tbox"><p><strong>Ejemplo:</strong> ¿Es \\(x=3\\) solución de \\(2x+1=7\\)?</p>
+<div class="trow"><span class="tarr">→</span><span>Calcula el 1.er miembro con \\(x=3\\): \\(2(3)+1=6+1=7\\)</span></div>
+<div class="trow"><span class="tarr">→</span><span>Coincide con el 2.º miembro (7) ✓ → \\(x=3\\) SÍ es solución</span></div></div>
+<div class="tbox gold"><p><strong>Contra-ejemplo:</strong> ¿Es \\(x=4\\) solución de \\(2x+1=7\\)?</p>
+<div class="trow"><span class="tarr">→</span><span>\\(2(4)+1=9\\neq7\\) ✗ → \\(x=4\\) NO es solución</span></div></div>
+<h4>Resolver ecuaciones básicas</h4>
+<div class="tbox green">
+<div class="trow"><span class="tarr">▸</span><span>\\(x+5=6\\) → restamos 5 → \\(x=1\\)</span></div>
+<div class="trow"><span class="tarr">▸</span><span>\\(2x=-238\\) → dividimos entre 2 → \\(x=-119\\)</span></div>
+<div class="trow"><span class="tarr">▸</span><span>\\(-9x=81\\) → dividimos entre −9 → \\(x=-9\\)</span></div></div>
+<div class="tbox gold">💡 En los primeros ejercicios se pide calcular el valor de una expresión para verificar si un número es solución.</div>`,
+exercises:[
+{q:'Sustituye \\(a=-5\\) en el <strong>primer miembro</strong> de \\(2a+15=5\\). ¿Qué valor obtienes?',
+ n:5,label:'Valor obtenido:',hint:'Sustituye a=−5 paso a paso: primero calcula 2×(−5), luego opera con el resultado.',
+ exp:'\\(2(-5)+15=-10+15=5\\). Coincide con el 2.º miembro (5) ✓ → \\(a=-5\\) SÍ es solución.'},
+{q:'Sustituye \\(a=-5\\) en \\(20-5(a-1)\\). ¿Cuánto vale?',
+ n:50,label:'Valor obtenido:',hint:'Empieza calculando (a−1) con a=−5 antes de aplicar la distributiva.',
+ exp:'\\(20-5(-5-1)=20-5(-6)=20+30=50\\). Coincide con el 2.º miembro (50) ✓ → \\(a=-5\\) SÍ es solución.'},
+{q:'Halla el valor de \\(x\\) en: \\(x+5=6\\)',
+ n:1,hint:'¿Qué operación inversa elimina el +5 del primer miembro?',exp:'\\(x=6-5=1\\).'},
+{q:'Halla el valor de \\(t\\) en: \\(15+t=9\\)',
+ n:-6,hint:'Pasa el número que acompaña a t al otro miembro. Fíjate en el signo que toma.',exp:'\\(t=9-15=-6\\).'},
+{q:'Resuelve: \\(2x=-238\\)',
+ n:-119,hint:'La x tiene un coeficiente numérico. ¿Qué operación lo elimina?',exp:'\\(x=-238/2=-119\\).'},
+{q:'Resuelve: \\(-9x=81\\)',
+ n:-9,hint:'¿Cuál es el coeficiente de x? Aplica la operación inversa a ambos miembros.',exp:'\\(x=81/(-9)=-9\\).'},
+{q:'Resuelve: \\(0{,}2x=-90\\)',
+ n:-450,hint:'Dividir entre 0,2 es lo mismo que multiplicar por 5. ¿Por qué?',exp:'\\(x=-90/0{,}2=-450\\).'},
+{q:'Resuelve: \\(-5x=-25\\)',
+ n:5,hint:'Aplica la propiedad de división. Recuerda: negativo entre negativo da positivo.',exp:'\\(x=(-25)/(-5)=5\\).'}
+]},
+
+{id:4,name:'PARÉNTESIS',emoji:'🔢',sub:'Variables en ambos miembros y paréntesis',color:'#f87171',inputMode:true,
+theory:`<h4>Variables en ambos miembros</h4>
+<p>Cuando la incógnita aparece en <strong>los dos miembros</strong>, pasamos todos los términos con x a un lado y los números al otro.</p>
+<div class="tbox"><p><strong>Ejemplo:</strong> \\(5x-11=15x-33\\)</p>
+<div class="trow"><span class="tarr">1.</span><span>\\(5x-15x=-33+11\\Rightarrow-10x=-22\\)</span></div>
+<div class="trow"><span class="tarr">2.</span><span>\\(x=22/10=11/5\\) ✓</span></div></div>
+<h4>Ecuaciones con paréntesis</h4>
+<p>Primero <strong>eliminamos paréntesis</strong> con la propiedad distributiva; luego operamos.</p>
+<div class="tbox gold"><p><strong>Ejemplo:</strong> \\(2(x+1)=8-(3x+3)\\)</p>
+<div class="trow"><span class="tarr">1.</span><span>Aplicar la distributiva en ambos miembros: \\(2x+2=8-3x-3\\)</span></div>
+<div class="trow"><span class="tarr">2.</span><span>Simplificar términos semejantes en el 2.º miembro: \\(2x+2=5-3x\\)</span></div>
+<div class="trow"><span class="tarr">3.</span><span>Agrupar incógnitas en el 1.er miembro y números en el 2.º: \\(2x+3x=5-2\\)</span></div>
+<div class="trow"><span class="tarr">4.</span><span>Simplificar: \\(5x=3\\Rightarrow x=\\dfrac{3}{5}\\)</span></div>
+<div class="trow"><span class="tarr">5.</span><span>Comprobar: \\(2\\!\\left(\\dfrac{3}{5}+1\\right)=\\dfrac{16}{5}\\quad 8-\\!\\left(3\\cdot\\dfrac{3}{5}+3\\right)=8-\\dfrac{24}{5}=\\dfrac{16}{5}\\) ✓</span></div></div>
+<div class="tbox green"><strong>¡Cuidado con los signos!</strong><br>
+\\(-(3x+3)=-3x-3\\)<br>
+\\(-(3x-3)=-3x+3\\)</div>`,
+exercises:[
+{q:'Resuelve: \\(6+2x=x\\)',n:-6,hint:'Agrupa todos los términos con x en el mismo miembro de la ecuación.',exp:'\\(2x-x=-6\\Rightarrow x=-6\\). Verif.: \\(6+2(-6)=-6\\) ✓'},
+{q:'Resuelve: \\(k+5=-4k\\)',n:-1,hint:'Pasa todos los términos con k al primer miembro. Fíjate en el signo al cambiar de lado.',exp:'\\(5k=-5\\Rightarrow k=-1\\). Verif.: \\(-1+5=4=-4(-1)\\) ✓'},
+{q:'Resuelve: \\(2t+17=3t+2\\)',n:15,hint:'Pasa los términos con t a un lado y los números al otro. Cuida los signos.',exp:'\\(t=15\\). Verif.: \\(2(15)+17=47=3(15)+2\\) ✓'},
+{q:'Resuelve: \\(100-3k=5k-28\\)',n:16,hint:'Agrupa las k en un miembro y los números en el otro. Fíjate en qué signo toma cada término al pasar.',exp:'\\(k=128/8=16\\). Verif.: \\(100-48=52=80-28\\) ✓'},
+{q:'Resuelve: \\(16+5x=x-3(4+x)\\)',n:-4,hint:'Primer paso obligatorio: aplica la distributiva en el segundo miembro para eliminar el paréntesis.',exp:'\\(7x=-28\\Rightarrow x=-4\\). Verif.: \\(16+5(-4)=-4=(-4)-12+12=-4\\) ✓'},
+{q:'Resuelve: \\(-3(6-6x)-3=x-4\\)',n:1,hint:'Aplica la distributiva: −3×6 = ? y −3×(−6x) = ? Luego agrupa términos semejantes.',exp:'\\(17x=17\\Rightarrow x=1\\). Verif.: \\(-3(6-6)-3=0-3=-3=1-4\\) ✓'},
+{q:'Resuelve: \\(2(x-7)=6(x+1)\\)',n:-5,hint:'Elimina primero los paréntesis en ambos miembros, luego agrupa los términos con x.',exp:'\\(x=-5\\). Verif.: \\(2(-12)=-24=6(-4)\\) ✓'},
+{q:'Resuelve: \\(3(x-3)-4(x-5)=6\\)',n:5,hint:'Aplica la distributiva en cada paréntesis por separado y simplifica los términos semejantes.',exp:'\\(x=5\\). Verif.: \\(3(2)-4(0)=6\\) ✓'},
+{q:'Resuelve: \\(-4(x+3)=2x+6\\)',n:-3,hint:'Aplica la distributiva con el signo negativo: ¿cuánto es \\(-4\\times x\\) y \\(-4\\times 3\\)?',exp:'\\(-4x-12=2x+6\\Rightarrow-6x=18\\Rightarrow x=-3\\) ✓'},
+{q:'Resuelve: \\(-5(x+1)=2x+9\\)',n:-2,hint:'Elimina primero el paréntesis y luego agrupa todos los términos con \\(x\\) en un mismo miembro.',exp:'\\(-5x-5=2x+9\\Rightarrow-7x=14\\Rightarrow x=-2\\) ✓'},
+{q:'Resuelve: \\(2(x+3)-3(x-1)=5\\)',n:4,hint:'Elimina cada paréntesis por separado aplicando la distributiva antes de agrupar términos semejantes.',exp:'\\(2x+6-3x+3=5\\Rightarrow-x+9=5\\Rightarrow x=4\\) ✓'},
+{q:'Resuelve: \\(3(x+4)-2(x-5)=7\\)',n:-15,hint:'Aplica la distributiva en cada paréntesis. Presta atención a \\(-2\\times(-5)\\).',exp:'\\(3x+12-2x+10=7\\Rightarrow x+22=7\\Rightarrow x=-15\\) ✓'},
+{q:'Resuelve: \\(4(x+2)-3(2x-1)=7\\)',n:2,hint:'Aplica la distributiva en ambos paréntesis. Recuerda que \\(-3\\times(-1)=+3\\).',exp:'\\(4x+8-6x+3=7\\Rightarrow-2x+11=7\\Rightarrow x=2\\) ✓'},
+{q:'Resuelve: \\(3(x-1)=2(x+4)-(x-7)\\)',n:9,hint:'Aplica la distributiva en los tres paréntesis. En el 2.º miembro, suma los términos semejantes antes de agrupar con el 1.er miembro.',exp:'\\(3x-3=2x+8-x+7=x+15\\Rightarrow2x=18\\Rightarrow x=9\\). Verif.: \\(3(8)=24=2(13)-(2)=24\\) ✓'},
+{q:'Resuelve: \\(4(x+2)=(x+1)+2(x-3)\\)',n:-13,hint:'Aplica la distributiva en cada paréntesis. En el 2.º miembro tienes dos sumandos: elimínalos por separado y agrupa antes de despejar.',exp:'\\(4x+8=x+1+2x-6=3x-5\\Rightarrow x=-13\\). Verif.: \\(4(-11)=-44=(-12)+2(-16)=-44\\) ✓'},
+{q:'Resuelve: \\(6(x-2)=4(x+1)-2(x-8)\\)',n:8,hint:'Aplica la distributiva en los tres paréntesis. En el 2.º miembro, suma los dos resultados antes de trasladar términos.',exp:'\\(6x-12=4x+4-2x+16=2x+20\\Rightarrow4x=32\\Rightarrow x=8\\). Verif.: \\(6(6)=36=4(9)-2(0)=36\\) ✓'}
+]},
+
+{id:5,name:'FRACCIONES',emoji:'➗',sub:'Ecuaciones con denominadores',color:'#7dd3fc',inputMode:true,
+theory:`<h4>Ecuaciones con fracciones</h4>
+<p>Multiplicamos <strong>todos los términos</strong> por el <strong>m.c.m.</strong> de los denominadores para eliminarlos.</p>
+<div class="tbox"><p><strong>Ejemplo:</strong> \\(\\dfrac{2x}{3}+1=\\dfrac{x}{2}+3\\)</p>
+<div class="trow"><span class="tarr">1.</span><span>Denominadores 3 y 2 → m.c.m.=6. Multiplicamos todo por 6:</span></div>
+<div class="trow"><span class="tarr">2.</span><span>\\(4x+6=3x+18\\Rightarrow x=12\\) ✓</span></div></div>
+<div class="tbox gold"><p><strong>Ejemplo 2:</strong> \\(\\dfrac{5x-2}{6}=\\dfrac{3x+1}{4}\\)</p>
+<div class="trow"><span class="tarr">1.</span><span>m.c.m.(6,4)=12. Multiplicamos por 12:</span></div>
+<div class="trow"><span class="tarr">2.</span><span>\\(2(5x-2)=3(3x+1)\\Rightarrow10x-4=9x+3\\Rightarrow x=7\\) ✓</span></div></div>
+<div class="tbox green"><strong>Truco:</strong> \\(\\dfrac{a+x}{n}=m\\) → multiplica por \\(n\\) <strong>ambos miembros</strong> → \\(a+x=nm\\)</div>`,
+exercises:[
+{q:'Resuelve: \\(\\dfrac{2x}{3}=4\\)',n:6,
+ hint:'¿Por qué número debes multiplicar ambos miembros para eliminar el denominador 3?',
+ exp:'\\(2x=12\\Rightarrow x=6\\). Verif.: \\(2(6)/3=4\\) ✓'},
+{q:'Resuelve: \\(\\dfrac{6x}{7}-2=4\\)',n:7,
+ hint:'Multiplica todos los términos de la ecuación por el denominador de la fracción.',
+ exp:'\\(6x=42\\Rightarrow x=7\\). Verif.: \\(6(7)/7-2=4\\) ✓'},
+{q:'Resuelve: \\(\\dfrac{4+x}{3}=5\\)',n:11,
+ hint:'¿Qué número debes usar para eliminar el denominador? Aplícalo a ambos miembros completos.',
+ exp:'\\(4+x=15\\Rightarrow x=11\\). Verif.: \\(15/3=5\\) ✓'},
+{q:'Resuelve: \\(\\dfrac{16-x}{7}=1\\)',n:9,
+ hint:'Multiplica ambos miembros por el denominador de la fracción para eliminarla.',
+ exp:'\\(16-x=7\\Rightarrow x=9\\). Verif.: \\(7/7=1\\) ✓'},
+{q:'Resuelve: \\(\\dfrac{x}{2}+1=4\\)',n:6,
+ hint:'Multiplica todos los términos por 2 (el denominador) para eliminar la fracción.',
+ exp:'\\(x+2=8\\Rightarrow x=6\\). Verif.: \\(6/2+1=3+1=4\\) ✓'},
+{q:'Resuelve: \\(\\dfrac{x}{4}+\\dfrac{x}{2}=9\\)',n:12,
+ hint:'El m.c.m. de 4 y 2 es 4. Transforma \\(x/2\\) en \\(2x/4\\) y suma las fracciones.',
+ exp:'m.c.m.=4: \\(x+2x=36\\Rightarrow3x=36\\Rightarrow x=12\\). Verif.: \\(3+6=9\\) ✓'},
+{q:'Resuelve: \\(\\dfrac{x-1}{3}=\\dfrac{x+1}{5}\\)',n:4,
+ hint:'m.c.m.(3,5)=15. Multiplica cruzado: \\(5(x-1)=3(x+1)\\).',
+ exp:'\\(5x-5=3x+3\\Rightarrow2x=8\\Rightarrow x=4\\). Verif.: \\(1=1\\) ✓'},
+{q:'Resuelve: \\(\\dfrac{5x-2}{6}=\\dfrac{3x+1}{4}\\)',n:7,
+ hint:'Calcula el m.c.m. de 6 y 4. Luego multiplica cada fracción por ese valor.',
+ exp:'m.c.m.=12: \\(2(5x-2)=3(3x+1)\\Rightarrow10x-4=9x+3\\Rightarrow x=7\\) ✓'},
+{q:'Resuelve: \\(x-\\dfrac{3x}{5}=18\\)',n:45,
+ hint:'¿Cuál es el denominador de la fracción? Multiplica toda la ecuación por ese número.',
+ exp:'\\(5x-3x=90\\Rightarrow2x=90\\Rightarrow x=45\\). Verif.: \\(45-27=18\\) ✓'},
+{q:'Resuelve: \\(\\dfrac{x+2}{3}=5x-46\\)',n:10,
+ hint:'Multiplica todos los términos por 3 para eliminar la fracción del primer miembro.',
+ exp:'\\(x+2=15x-138\\Rightarrow140=14x\\Rightarrow x=10\\) ✓'},
+{q:'Resuelve: \\(\\dfrac{-8x}{3}=16\\)',n:-6,
+ hint:'¿Cuál es el denominador? Una vez eliminado, ¿cuál es el coeficiente de x?',
+ exp:'\\(-8x=48\\Rightarrow x=-6\\). Verif.: \\(-8(-6)/3=48/3=16\\) ✓'},
+{q:'Resuelve: \\(\\dfrac{6x+4}{7}=4\\)',n:4,
+ hint:'Multiplica ambos miembros por 7 para eliminar el denominador.',
+ exp:'\\(6x+4=28\\Rightarrow6x=24\\Rightarrow x=4\\) ✓'},
+{q:'Resuelve: \\(\\dfrac{2x}{7}-\\dfrac{x+4}{8}=\\dfrac{x-4}{6}\\)',n:28,
+ hint:'Calcula el m.c.m. de 7, 8 y 6 para multiplicar toda la ecuación y eliminar denominadores.',
+ exp:'m.c.m.=168: \\(48x-21(x+4)=28(x-4)\\Rightarrow27x-84=28x-112\\Rightarrow x=28\\) ✓'},
+{q:'Resuelve: \\(\\dfrac{x+9}{10}-\\dfrac{x-5}{6}=\\dfrac{x-2}{3}\\)',n:6,
+ hint:'Calcula el m.c.m. de 10, 6 y 3. Multiplica cada término de la ecuación por dicho valor.',
+ exp:'m.c.m.=30: \\(3(x+9)-5(x-5)=10(x-2)\\Rightarrow-2x+52=10x-20\\Rightarrow x=6\\) ✓'},
+{q:'Resuelve: \\(\\dfrac{x-1}{2}-\\dfrac{x-3}{6}=5\\)',n:15,
+ hint:'Calcula el m.c.m. de 2 y 6. Aplícalo a cada término para eliminar los denominadores.',
+ exp:'m.c.m.=6: \\(3(x-1)-(x-3)=30\\Rightarrow2x=30\\Rightarrow x=15\\) ✓'},
+{q:'Resuelve: \\(\\dfrac{3x+1}{2}-\\dfrac{x-3}{4}=2x-1\\)',n:3,
+ hint:'Calcula el m.c.m. de 2 y 4. Multiplica todos los términos, incluido el \\(2x-1\\) del 2.º miembro.',
+ exp:'m.c.m.=4: \\(2(3x+1)-(x-3)=4(2x-1)\\Rightarrow5x+5=8x-4\\Rightarrow x=3\\) ✓'},
+{q:'Resuelve: \\(\\dfrac{2x-1}{3}+\\dfrac{x+2}{4}=x-1\\)',n:14,
+ hint:'Calcula el m.c.m. de 3 y 4. El segundo miembro \\(x-1\\) también se multiplica por el m.c.m.',
+ exp:'m.c.m.=12: \\(4(2x-1)+3(x+2)=12(x-1)\\Rightarrow11x+2=12x-12\\Rightarrow x=14\\) ✓'},
+{q:'Resuelve: \\(\\dfrac{5x+1}{4}-\\dfrac{3x-1}{2}=2\\)',n:-5,
+ hint:'Calcula el m.c.m. de 4 y 2. Presta atención al signo negativo delante del segundo término.',
+ exp:'m.c.m.=4: \\((5x+1)-2(3x-1)=8\\Rightarrow-x+3=8\\Rightarrow x=-5\\) ✓'},
+{q:'Resuelve: \\(\\dfrac{x-3}{2}-\\dfrac{3(x-4)}{3}=\\dfrac{4(x-5)}{5}\\)',n:5,
+ hint:'Calcula el m.c.m. de los tres denominadores (2, 3 y 5) y multiplica toda la ecuación por él.',
+ exp:'m.c.m.=30: \\(15(x-3)-30(x-4)=24(x-5)\\Rightarrow195=39x\\Rightarrow x=5\\) ✓'}
+]},
+
+{id:6,name:'PROBLEMAS',emoji:'🌍',sub:'Resolución de problemas con ecuaciones',color:'#f5c842',inputMode:false,
+theory:`<h4>Pasos para resolver un problema</h4>
+<table class="ttbl"><tr><th>Paso</th><th>Qué hacer</th></tr>
+<tr><td>1. Leer</td><td>Lee el enunciado con atención</td></tr>
+<tr><td>2. Incógnita</td><td>Define qué es \\(x\\): "Sea \\(x\\)..."</td></tr>
+<tr><td>3. Ecuación</td><td>Traduce el enunciado a lenguaje algebraico</td></tr>
+<tr><td>4. Resolver</td><td>Aplica los métodos estudiados</td></tr>
+<tr><td>5. Verificar</td><td>Comprueba y responde con palabras</td></tr></table>
+<h4>Vocabulario algebraico</h4>
+<div class="tbox">
+<div class="trow"><span class="tarr">▸</span><span>"El doble de \\(x\\)" → \\(2x\\) · "El triple" → \\(3x\\) · "La mitad" → \\(x/2\\)</span></div>
+<div class="trow"><span class="tarr">▸</span><span>"Números consecutivos" → \\(x,\\;x+1,\\;x+2,\\ldots\\)</span></div></div>
+<div class="tbox green"><p><strong>Ejemplo:</strong> "El triple de un número menos dicho número es 10"</p>
+<div class="trow"><span class="tarr">→</span><span>Sea \\(x\\) el número. \\(3x-x=10\\Rightarrow2x=10\\Rightarrow x=5\\) ✓</span></div></div>`,
+exercises:[
+{q:'¿Qué ecuación representa <em>"el doble de un número menos 4 es 23"</em>?',
+ opts:['\\(2x-4=23\\)','\\(2(x-4)=23\\)','\\(2x+4=23\\)','\\(x-4=23\\)'],
+ a:0,hint:'"El doble de un número" es 2x. "Menos 4" se resta. "Es 23" es el segundo miembro.',
+ exp:'"El doble de x" es 2x, "menos 4" es −4, "es 23" → \\(2x-4=23\\).'},
+{q:'Un número cumple que su doble menos 4 es 23. Halla el número.',
+ inputMode:true,n:13.5,
+ hint:'Resuelve la ecuación \\(2x-4=23\\). Suma 4 a ambos miembros y luego divide entre 2.',
+ exp:'\\(2x-4=23\\Rightarrow2x=27\\Rightarrow x=13{,}5\\).'},
+{q:'¿Cuál es la ecuación para "tres números consecutivos cuya suma sea 24"?',
+ opts:['\\(3x=24\\)','\\(x\\cdot(x+1)\\cdot(x+2)=24\\)','\\(x+(x+1)+(x+2)=24\\)','\\(x+x+1+2=24\\)'],
+ a:2,hint:'Llama x al primero. Los tres consecutivos son x, x+1 y x+2. Suma los tres e iguala a 24.',
+ exp:'Consecutivos: \\(x\\), \\(x+1\\), \\(x+2\\). Suma: \\(x+(x+1)+(x+2)=24\\).'},
+{q:'Tres números consecutivos suman 24. ¿Cuál es el <strong>menor</strong> de ellos?',
+ inputMode:true,n:7,
+ hint:'Resuelve \\(x+(x+1)+(x+2)=24\\), es decir, \\(3x+3=24\\). El resultado es el menor.',
+ exp:'\\(3x+3=24\\Rightarrow3x=21\\Rightarrow x=7\\). Los números son 7, 8, 9.'},
+{q:'El doble de un número más su cuarta parte suman 18. ¿Cuál es la ecuación?',
+ opts:['\\(2x\\cdot x/4=18\\)','\\((2x+x)/4=18\\)','\\(2x+x/4=18\\)','\\(2(x+1/4)=18\\)'],
+ a:2,hint:'"El doble" es 2x y "la cuarta parte" es x/4. Ambas se <em>suman</em> e igualan a 18.',
+ exp:'"El doble" es 2x; "cuarta parte" es x/4 → \\(2x+x/4=18\\).'},
+{q:'El doble de un número más su cuarta parte suman 18. Halla el número.',
+ inputMode:true,n:8,
+ hint:'En \\(2x+x/4=18\\), multiplica toda la ecuación por 4 para eliminar la fracción.',
+ exp:'\\(8x+x=72\\Rightarrow9x=72\\Rightarrow x=8\\).'},
+{q:'Un listón de 28 cm se corta en dos partes: una mide 6 cm más que la otra. ¿Cuánto mide la <strong>parte mayor</strong>?',
+ inputMode:true,n:17,
+ hint:'Si la parte menor es x, la mayor es x+6. Plantea x+(x+6)=28 y resuelve. Recuerda sumar 6 al resultado.',
+ exp:'\\(x+(x+6)=28\\Rightarrow2x+6=28\\Rightarrow x=11\\). La mayor: \\(11+6=17\\) cm.'},
+{q:'Alba tiene el doble de puntos que Alberto; Esteban el triple de los de Alba. Total: 72 pts. ¿Cuántos tiene <strong>Alberto</strong>?',
+ inputMode:true,n:8,
+ hint:'Sea x los puntos de Alberto. Alba tiene 2x y Esteban 3×(2x)=6x. Suma los tres e iguala a 72.',
+ exp:'\\(x+2x+6x=9x=72\\Rightarrow x=8\\) puntos.'}
+]}
+];
+const MAX_STARS=SECTORS.reduce((s,sec)=>s+sec.exercises.length*3,0);
+
+/* ========== STATE ========== */
+const ST={name:'',cur:null,exIdx:0,attempts:0,failedAny:false,totalStars:0,
+  secStars:SECTORS.map(()=>0),done:SECTORS.map(()=>false)};
+
+/* ========== MATH ========== */
+function rMath(el){
+  if(typeof renderMathInElement!=='undefined'){
+    renderMathInElement(el,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});
+  } else setTimeout(()=>rMath(el),120);
+}
+
+/* ========== STARFIELD ========== */
+function initStars(){
+  const sf=document.getElementById('sf');
+  for(let i=0;i<120;i++){
+    const s=document.createElement('div');s.className='star';
+    const sz=Math.random()*2.2+0.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--dur:${2+Math.random()*5}s;--del:${Math.random()*6}s;`;
+    sf.appendChild(s);
+  }
+  [{c:'rgba(56,189,248,.12)',w:320,h:240,t:8,l:10},{c:'rgba(167,139,250,.10)',w:260,h:200,t:55,l:65},
+   {c:'rgba(245,200,66,.07)',w:200,h:180,t:30,l:40}].forEach(n=>{
+    const d=document.createElement('div');d.className='neb';
+    d.style.cssText=`background:${n.c};width:${n.w}px;height:${n.h}px;top:${n.t}%;left:${n.l}%;`;
+    sf.appendChild(d);
+  });
+}
+
+/* ========== SCREENS ========== */
+function showScr(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function updHUD(){
+  document.getElementById('hS').textContent=ST.totalStars;
+  document.getElementById('hSec').textContent=ST.done.filter(Boolean).length;
+  const tot=document.getElementById('hSecTotal');if(tot)tot.textContent=SECTORS.length;
+  ['exS','thS'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=ST.totalStars;});
+}
+
+/* ========== EXIT TO MAP ========== */
+function exitToMap(){
+  if(confirm('¿Salir al mapa? El progreso de los ejercicios actuales se perderá si no has completado el sector.')){
+    showMap();
+  }
+}
+
+/* ========== LOCALSTORAGE PERSISTENCE ========== */
+function saveKey(name){return'ecuax_'+name.toLowerCase().replace(/\s+/g,'_');}
+function saveProgress(){
+  try{
+    const data={name:ST.name,totalStars:ST.totalStars,secStars:ST.secStars,done:ST.done,ts:Date.now()};
+    localStorage.setItem(saveKey(ST.name),JSON.stringify(data));
+  }catch(e){}
+}
+function loadProgress(name){
+  try{
+    const raw=localStorage.getItem(saveKey(name));
+    if(!raw)return null;
+    return JSON.parse(raw);
+  }catch(e){return null;}
+}
+function clearProgress(name){
+  try{localStorage.removeItem(saveKey(name));}catch(e){}
+}
+
+/* ========== INTRO ========== */
+function launch(){
+  const n=document.getElementById('nameInput').value.trim();
+  if(!n)return;
+  const saved=loadProgress(n);
+  if(saved&&saved.done.some(Boolean)){
+    const doneCnt=saved.done.filter(Boolean).length;
+    const resume=confirm(`Se ha encontrado progreso guardado para "${n}":\n${doneCnt} sector(es) completado(s), ${saved.totalStars} estrellas.\n\n¿Deseas continuar donde lo dejaste?\n(Cancela para empezar desde el principio)`);
+    if(resume){
+      ST.name=n;ST.totalStars=saved.totalStars;ST.secStars=saved.secStars;ST.done=saved.done;
+      document.getElementById('hName').textContent=n;
+      showMap();return;
+    } else {
+      clearProgress(n);
+    }
+  }
+  ST.name=n;document.getElementById('hName').textContent=n;showMap();
+}
+
+/* ========== MAP ========== */
+function buildMap(){
+  const g=document.getElementById('sgrid');g.innerHTML='';
+  SECTORS.forEach((sec,i)=>{
+    const done=ST.done[i],stars=ST.secStars[i],max=sec.exercises.length*3;
+    const card=document.createElement('div');
+    card.className='scard'+(done?' done':'');
+    card.onclick=()=>openSector(i);
+    const dots=Array.from({length:max},(_,j)=>`<div class="sdot${j<stars?' on':''}"></div>`).join('');
+    card.innerHTML=`<span class="semo">${sec.emoji}</span>
+      <div class="sname" style="color:${sec.color}">${sec.name}</div>
+      <div class="ssub">${sec.sub}</div>
+      <div class="scnt">${sec.exercises.length} ejercicios · max ${max} ⭐</div>
+      <div class="sdots">${dots}</div>
+      ${done?'<div class="sbadge">✅</div>':''}`;
+    g.appendChild(card);
+  });
+  const done=ST.done.filter(Boolean).length;
+  const allDone=done===SECTORS.length;
+  document.getElementById('maptotal').innerHTML=
+    `Total: ${ST.totalStars} / ${MAX_STARS} ⭐ &nbsp;·&nbsp; Sectores: ${done} / ${SECTORS.length}`+
+    (allDone?` &nbsp;<span style="color:var(--green);font-weight:700">· ¡TODOS COMPLETADOS! 🏆</span>`:'');
+  updHUD();
+}
+function showMap(){buildMap();showScr('sm');}
+
+/* ========== THEORY ========== */
+function openSector(idx){
+  ST.cur=idx;ST.exIdx=0;ST.failedAny=false;
+  const sec=SECTORS[idx];
+  document.getElementById('thSecName').textContent=sec.name;
+  document.getElementById('thHdr').textContent=`${sec.emoji} ${sec.name} — TEORÍA Y EJEMPLOS`;
+  document.getElementById('thHdr').style.color=sec.color;
+  document.getElementById('thBody').innerHTML=sec.theory;
+  document.getElementById('thS').textContent=ST.totalStars;
+  rMath(document.getElementById('thBody'));
+  showScr('sth');
+}
+function startExs(){ST.exIdx=0;showEx();showScr('sex');}
+
+/* ========== PARSE STUDENT ANSWER ========== */
+function parseAns(str){
+  str=str.trim().replace(',','.');
+  if(/^-?\d+\/\d+$/.test(str)){
+    const p=str.split('/');return parseFloat(p[0])/parseFloat(p[1]);
+  }
+  return parseFloat(str);
+}
+function ansOk(student,correct){return Math.abs(student-correct)<0.0011;}
+
+/* ========== EXERCISE ========== */
+function showEx(){
+  const sec=SECTORS[ST.cur],ex=sec.exercises[ST.exIdx],total=sec.exercises.length,idx=ST.exIdx;
+  ST.attempts=0;
+  document.getElementById('pSec').textContent=sec.name;
+  document.getElementById('pCnt').textContent=`${idx+1} / ${total}`;
+  document.getElementById('pfill').style.width=`${(idx/total)*100}%`;
+  document.getElementById('qSec').textContent=`${sec.emoji} ${sec.name}`;
+  document.getElementById('exS').textContent=ST.totalStars;
+  // attempt dots
+  const ad=document.getElementById('adots');
+  ad.innerHTML='<div class="adot" id="d0"></div><div class="adot" id="d1"></div><div class="adot" id="d2"></div>';
+  // question
+  const qt=document.getElementById('qtxt');qt.innerHTML=ex.q;rMath(qt);
+  // reset feedback & hint
+  const fb=document.getElementById('fbp');fb.style.display='none';fb.className='fbpanel';
+  const hb=document.getElementById('hintBox');hb.style.display='none';hb.innerHTML='';
+  document.getElementById('bnext').style.display='none';
+
+  const exInputMode = ex.inputMode !== undefined ? ex.inputMode : sec.inputMode;
+  if(exInputMode){
+    document.getElementById('ogrid').style.display='none';
+    const ia=document.getElementById('iarea');ia.style.display='flex';
+    const ai=document.getElementById('ainp');
+    ai.value='';ai.className='ainp';ai.disabled=false;
+    document.getElementById('bcheck').disabled=false;
+    document.getElementById('ilabel').textContent=ex.label||'Solución:';
+    setTimeout(()=>ai.focus(),80);
+  } else {
+    document.getElementById('iarea').style.display='none';
+    const og=document.getElementById('ogrid');og.style.display='grid';og.innerHTML='';
+    ex.opts.forEach((opt,i)=>{
+      const b=document.createElement('button');b.className='obtn';b.id='o'+i;
+      b.innerHTML=opt;b.onclick=()=>handleMC(i);og.appendChild(b);
+    });
+    rMath(og);
+  }
+}
+
+/* ========== MULTIPLE CHOICE ========== */
+function handleMC(chosen){
+  const sec=SECTORS[ST.cur],ex=sec.exercises[ST.exIdx];
+  ST.attempts++;
+  const dot=document.getElementById('d'+Math.min(ST.attempts-1,2));
+  if(dot)dot.classList.add('used');
+  const ok=chosen===ex.a;
+  if(ok){
+    const stars=ST.attempts===1?3:ST.attempts===2?2:1;
+    ST.totalStars+=stars;ST.secStars[ST.cur]+=stars;
+    document.getElementById('o'+chosen).classList.add('ok');
+    document.querySelectorAll('.obtn').forEach(b=>b.disabled=true);
+    showFeedbackOk(stars,ex.exp);
+  } else {
+    const btn=document.getElementById('o'+chosen);
+    btn.classList.add('wrong');
+    setTimeout(()=>{btn.classList.remove('wrong');if(!btn.disabled)btn.disabled=false;},900);
+    const rem=3-ST.attempts;
+    const fb=document.getElementById('fbp');fb.className='fbpanel wrong';
+    // Show hint after first wrong attempt (parity with input mode)
+    if(ST.attempts===1&&ex.hint){
+      const hb=document.getElementById('hintBox');
+      hb.innerHTML='💡 '+ex.hint;
+      hb.style.display='block';
+      rMath(hb);
+    }
+    if(rem>0){
+      fb.innerHTML=`✗ Incorrecto. ${ST.attempts===1?'Lee la pista y vuelve a intentarlo.':'Intentos restantes: <strong>'+rem+'</strong>.'}`;
+    } else {
+      document.querySelectorAll('.obtn').forEach(b=>{b.disabled=true;});
+      ST.failedAny=true;
+      fb.innerHTML=`✗ Has agotado los intentos.${ex.exp?'<br><small style="opacity:.85">'+ex.exp+'</small>':''}`;
+      rMath(fb);
+      document.getElementById('bnext').style.display='block';
+    }
+    fb.style.display='block';
+  }
+}
+
+/* ========== INPUT MODE ========== */
+function checkInput(){
+  const sec=SECTORS[ST.cur],ex=sec.exercises[ST.exIdx];
+  const ai=document.getElementById('ainp');
+  const val=ai.value.trim();
+  if(!val)return;
+  ST.attempts++;
+  const dot=document.getElementById('d'+Math.min(ST.attempts-1,2));
+  if(dot)dot.classList.add('used');
+  const num=parseAns(val);
+  const ok=!isNaN(num)&&ansOk(num,ex.n);
+
+  if(ok){
+    const stars=ST.attempts===1?3:ST.attempts===2?2:1;
+    ST.totalStars+=stars;ST.secStars[ST.cur]+=stars;
+    ai.classList.add('ok');ai.disabled=true;
+    document.getElementById('bcheck').disabled=true;
+    document.getElementById('hintBox').style.display='none';
+    showFeedbackOk(stars,ex.exp);
+  } else {
+    ai.classList.add('wrong');
+    setTimeout(()=>{ai.classList.remove('wrong');},700);
+    // Show hint after first wrong attempt
+    if(ST.attempts===1&&ex.hint){
+      const hb=document.getElementById('hintBox');
+      hb.innerHTML='💡 '+ex.hint;
+      hb.style.display='block';
+      rMath(hb);
+    }
+    const rem=3-ST.attempts;
+    const fb=document.getElementById('fbp');fb.className='fbpanel wrong';
+    if(rem>0){
+      fb.innerHTML=`✗ No es correcto. ${ST.attempts===1?'Lee la pista y vuelve a intentarlo.':'Intentos restantes: <strong>'+rem+'</strong>.'}`;
+    } else {
+      ai.disabled=true;document.getElementById('bcheck').disabled=true;
+      ST.failedAny=true;
+      fb.innerHTML=`✗ Has agotado los intentos en este ejercicio.`;
+      document.getElementById('bnext').style.display='block';
+    }
+    fb.style.display='block';
+  }
+}
+function formatNum(n){
+  if(Number.isInteger(n))return n.toString();
+  // show as fraction if simple
+  for(let d=2;d<=10;d++){
+    if(Math.abs(Math.round(n*d)-n*d)<0.0001){
+      const num=Math.round(n*d);
+      return `${num}/${d}`;
+    }
+  }
+  return n.toString().replace('.',',');
+}
+
+/* ========== SHARED FEEDBACK OK ========== */
+function showFeedbackOk(stars,expTxt){
+  const stH=Array.from({length:3},(_,j)=>`<span class="si${j<stars?'':' dim'}">⭐</span>`).join('');
+  const fb=document.getElementById('fbp');
+  fb.className='fbpanel ok';
+  fb.innerHTML=`<strong>✓ ¡Correcto!</strong> +${stars} ${stars===1?'estrella':'estrellas'}<div class="stars-row">${stH}</div>${expTxt?`<br><small style="opacity:.85">${expTxt}</small>`:''}`;
+  rMath(fb);fb.style.display='block';
+  document.getElementById('bnext').style.display='block';
+  document.getElementById('exS').textContent=ST.totalStars;
+  burst();
+}
+
+/* ========== NEXT ========== */
+function nextEx(){
+  const sec=SECTORS[ST.cur];
+  ST.exIdx++;
+  if(ST.exIdx>=sec.exercises.length){
+    if(ST.failedAny){
+      showRetry();
+    } else {
+      ST.done[ST.cur]=true;
+      saveProgress();
+      showResults();
+    }
+  } else showEx();
+}
+
+/* ========== RETRY ========== */
+function showRetry(){
+  // Penalise: remove stars earned in this failed attempt
+  ST.totalStars -= ST.secStars[ST.cur];
+  if(ST.totalStars<0) ST.totalStars=0;
+  ST.secStars[ST.cur]=0;
+  updHUD();
+  const sec=SECTORS[ST.cur];
+  document.getElementById('rTrophy').textContent='🔄';
+  document.getElementById('rTitle').textContent='SECTOR INCOMPLETO';
+  document.getElementById('rName').textContent=ST.name;
+  document.getElementById('rStars').textContent=`${ST.totalStars}/${MAX_STARS}`;
+  document.getElementById('rPct').textContent=Math.round(ST.totalStars/MAX_STARS*100)+'%';
+  document.getElementById('rSec').textContent=`${ST.done.filter(Boolean).length}/${SECTORS.length}`;
+  document.getElementById('rGrade').textContent='';
+  document.getElementById('rGrade').style.color='';
+  document.getElementById('rBtns').innerHTML=`
+    <p style="color:#f87171;font-size:.86rem;margin-bottom:1.2rem;line-height:1.7;max-width:400px;margin-inline:auto">
+      Has agotado los intentos en algún ejercicio sin llegar a la respuesta correcta.<br>
+      Para superar el sector debes <strong>responder correctamente todos los apartados</strong>.<br>
+      Las estrellas de este intento han sido retiradas.
+    </p>
+    <button class="bdip" style="background:linear-gradient(135deg,#f87171,#fb923c);color:#fff" onclick="retrySector()">
+      🔄 REPETIR SECTOR DESDE EL PRINCIPIO
+    </button>`;
+  showScr('sr');
+}
+
+function retrySector(){
+  ST.failedAny=false;
+  ST.exIdx=0;
+  showEx();
+  showScr('sex');
+}
+
+/* ========== RESULTS ========== */
+function showResults(){
+  const allDone=ST.done.every(Boolean);
+  const pct=Math.round(ST.totalStars/MAX_STARS*100);
+  let grade,trophy,col;
+  if(pct>=90){grade='SOBRESALIENTE';trophy='🏆';col='#f5c842';}
+  else if(pct>=70){grade='NOTABLE';trophy='🥇';col='#38bdf8';}
+  else if(pct>=50){grade='APROBADO';trophy='🥈';col='#22d3a0';}
+  else{grade='SIGUE PRACTICANDO';trophy='🚀';col='#a78bfa';}
+
+  document.getElementById('rTrophy').textContent=trophy;
+  document.getElementById('rTitle').textContent=allDone?'¡MISIÓN COMPLETADA!':'SECTOR COMPLETADO';
+  document.getElementById('rName').textContent=ST.name;
+  document.getElementById('rStars').textContent=`${ST.totalStars}/${MAX_STARS}`;
+  document.getElementById('rPct').textContent=pct+'%';
+  document.getElementById('rSec').textContent=`${ST.done.filter(Boolean).length}/${SECTORS.length}`;
+  document.getElementById('rGrade').textContent=grade;
+  document.getElementById('rGrade').style.color=col;
+
+  const btns=document.getElementById('rBtns');
+  if(allDone){
+    btns.innerHTML=`<button class="bdip" onclick="generateDiploma()">🎓 DIPLOMA PDF</button>
+      <button class="bback" onclick="showMap()">← VOLVER AL MAPA</button>`;
+  } else {
+    const pending=SECTORS.filter((_,i)=>!ST.done[i]).map(s=>s.name).join(', ');
+    btns.innerHTML=`<p class="pending-msg">🎓 El diploma se genera al completar <strong>todos los sectores</strong>.<br>
+      Sectores pendientes: <em>${pending}</em></p>
+      <button class="bback" onclick="showMap()">← VOLVER AL MAPA</button>`;
+  }
+  showScr('sr');
+}
+
+/* ========== BURST ========== */
+function burst(){
+  const cols=['#f5c842','#38bdf8','#22d3a0','#a78bfa','#fb923c'];
+  for(let i=0;i<14;i++){
+    const p=document.createElement('div');p.className='pburst';
+    const a=Math.random()*360,d=60+Math.random()*90;
+    p.style.cssText=`background:${cols[i%cols.length]};left:50%;top:45%;--tx:${Math.cos(a)*d}px;--ty:${Math.sin(a)*d}px;`;
+    document.body.appendChild(p);setTimeout(()=>p.remove(),860);
+  }
+}
+
+/* ========== DIPLOMA ========== */
+function generateDiploma(){
+  if(typeof window.jspdf==='undefined'){printDiploma();return;}
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  const W=297,H=210;
+  const pct=Math.round(ST.totalStars/MAX_STARS*100);
+  let grade,gradeCol;
+  if(pct>=90){grade='SOBRESALIENTE';gradeCol=[245,200,66];}
+  else if(pct>=70){grade='NOTABLE';gradeCol=[56,189,248];}
+  else if(pct>=50){grade='APROBADO';gradeCol=[34,211,160];}
+  else{grade='SIGUE PRACTICANDO';gradeCol=[168,85,247];}
+  // Background
+  doc.setFillColor(4,7,15);doc.rect(0,0,W,H,'F');
+  doc.setDrawColor(...gradeCol);doc.setLineWidth(1.5);doc.rect(8,8,W-16,H-16,'S');
+  doc.setLineWidth(0.4);doc.rect(11,11,W-22,H-22,'S');
+  [[20,20],[W-20,20],[20,H-20],[W-20,H-20]].forEach(([px,py])=>{
+    doc.setFillColor(...gradeCol);doc.circle(px,py,2,'F');
+  });
+  // Header
+  doc.setFontSize(8);doc.setTextColor(...gradeCol);doc.setFont('helvetica','bold');
+  doc.text('ECUAX · ECUACIONES DE 1.º GRADO · IES MARTÍN RIVERO, RONDA',W/2,22,{align:'center'});
+  doc.setFontSize(26);doc.setTextColor(226,240,255);
+  doc.text('DIPLOMA DE LOGRO',W/2,37,{align:'center'});
+  doc.setFontSize(9);doc.setTextColor(125,211,252);doc.setFont('helvetica','normal');
+  doc.text('Matemáticas · 2.º ESO · Curso 2025-2026',W/2,46,{align:'center'});
+  doc.setDrawColor(...gradeCol);doc.setLineWidth(0.3);doc.line(35,50,W-35,50);
+  doc.setFontSize(9);doc.setTextColor(148,163,184);doc.setFont('helvetica','italic');
+  doc.text('Se certifica que el/la estudiante',W/2,59,{align:'center'});
+  doc.setFontSize(22);doc.setTextColor(226,240,255);doc.setFont('helvetica','bold');
+  doc.text(ST.name.toUpperCase(),W/2,71,{align:'center'});
+  doc.setDrawColor(148,163,184);doc.setLineWidth(0.4);
+  const nw=Math.min(doc.getTextWidth(ST.name.toUpperCase())+24,W-60);
+  doc.line(W/2-nw/2,74,W/2+nw/2,74);
+  doc.setFontSize(9);doc.setTextColor(148,163,184);doc.setFont('helvetica','normal');
+  doc.text(`ha completado satisfactoriamente los ${SECTORS.length} sectores de la actividad de Ecuaciones de 1.º Grado,`,W/2,82,{align:'center'});
+  doc.text('demostrando dominio de conceptos, propiedades, resolución y problemas.',W/2,88,{align:'center'});
+  // Stat boxes
+  const boxY=96,boxH=22,boxes=[
+    {label:'CALIFICACIÓN',val:grade,col:gradeCol},
+    {label:'PUNTUACIÓN',val:pct+'%',col:[56,189,248]},
+    {label:'ESTRELLAS',val:`${ST.totalStars}/${MAX_STARS}`,col:[245,200,66]},
+    {label:'SECTORES',val:`${SECTORS.length}/${SECTORS.length}`,col:[34,211,160]}
+  ];
+  const tbw=4*56+3*6,bx0=(W-tbw)/2;
+  boxes.forEach(({label,val,col},bi)=>{
+    const bx=bx0+bi*(56+6);
+    doc.setFillColor(8,18,40);doc.roundedRect(bx,boxY,56,boxH,2,2,'F');
+    doc.setDrawColor(...col);doc.setLineWidth(0.5);doc.roundedRect(bx,boxY,56,boxH,2,2,'S');
+    doc.setFontSize(6.5);doc.setTextColor(71,85,105);doc.setFont('helvetica','bold');
+    doc.text(label,bx+28,boxY+7,{align:'center'});
+    doc.setFontSize(9.5);doc.setTextColor(...col);doc.setFont('helvetica','bold');
+    doc.text(val,bx+28,boxY+17,{align:'center'});
+  });
+  // Sector bars
+  const sY=127;
+  doc.setFontSize(7);doc.setTextColor(100,116,139);doc.setFont('helvetica','bold');
+  doc.text('DETALLE POR SECTOR:',W/2,sY,{align:'center'});
+  const sbw=36,sg=4,totalSW=SECTORS.length*sbw+(SECTORS.length-1)*sg;
+  let sx=(W-totalSW)/2;
+  SECTORS.forEach((sec,i)=>{
+    const se=ST.secStars[i],sm=sec.exercises.length*3;
+    const col=hexRGB(sec.color);
+    doc.setFillColor(8,18,40);doc.roundedRect(sx,sY+4,sbw,16,2,2,'F');
+    doc.setDrawColor(...col);doc.setLineWidth(0.4);doc.roundedRect(sx,sY+4,sbw,16,2,2,'S');
+    doc.setFontSize(5.5);doc.setTextColor(...col);doc.setFont('helvetica','bold');
+    doc.text(sec.name,sx+sbw/2,sY+10,{align:'center'});
+    doc.setFontSize(5);doc.setTextColor(148,163,184);doc.setFont('helvetica','normal');
+    doc.text(`${se}/${sm} ⭐`,sx+sbw/2,sY+17,{align:'center'});
+    sx+=sbw+sg;
+  });
+  // Footer
+  doc.setDrawColor(...gradeCol);doc.setLineWidth(0.3);doc.line(25,H-28,W-25,H-28);
+  const now=new Date();
+  const ds=`${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getFullYear()}`;
+  doc.setFontSize(8);doc.setTextColor(100,116,139);doc.setFont('helvetica','normal');
+  doc.text(`Ronda, ${ds}`,35,H-20);
+  doc.text('Dpto. de Matemáticas',W-35,H-20,{align:'right'});
+  doc.setFontSize(6.5);doc.setTextColor(30,41,59);
+  doc.text('Actividad educativa interactiva · Matemáticas 2.º ESO · IES Martín Rivero, Ronda · 2025-2026',W/2,H-13,{align:'center'});
+  doc.save(`diploma_ecuax_${ST.name.replace(/\s+/g,'_')}.pdf`);
+}
+function printDiploma(){
+  const pct=Math.round(ST.totalStars/MAX_STARS*100);
+  let grade;
+  if(pct>=90)grade='SOBRESALIENTE';else if(pct>=70)grade='NOTABLE';else if(pct>=50)grade='APROBADO';else grade='SIGUE PRACTICANDO';
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Diploma EcuaX</title>
+<style>body{font-family:Georgia,serif;background:#04070f;color:#e2f0ff;padding:40px;text-align:center}
+h1{color:#f5c842;font-size:2rem}h2{color:#38bdf8;font-size:.9rem;letter-spacing:.2em;margin-bottom:2rem}
+.name{font-size:2rem;color:#fff;border-bottom:1px solid #555;padding-bottom:.5rem;margin:1rem auto;max-width:500px}
+.grade{font-size:2.5rem;color:#f5c842;font-weight:bold;margin:1rem 0}
+.stats{display:flex;justify-content:center;gap:2rem;margin:1.5rem 0;flex-wrap:wrap}
+.stat{border:1px solid #38bdf8;border-radius:8px;padding:.8rem 1.5rem}
+.sl{font-size:.7rem;color:#64748b;text-transform:uppercase}.sv{font-size:1.4rem;color:#38bdf8;font-weight:bold}
+.ft{margin-top:3rem;font-size:.8rem;color:#475569}</style></head><body>
+<h1>⚖️ ECUAX</h1><h2>DIPLOMA DE LOGRO · ECUACIONES 1.º GRADO · 2.º ESO · IES MARTÍN RIVERO</h2>
+<p>Se certifica que</p><div class="name">${ST.name.toUpperCase()}</div>
+<p>ha completado los ${SECTORS.length} sectores de Ecuaciones de 1.º Grado</p>
+<div class="grade">${grade}</div>
+<div class="stats">
+<div class="stat"><div class="sl">Puntuación</div><div class="sv">${pct}%</div></div>
+<div class="stat"><div class="sl">Estrellas</div><div class="sv">${ST.totalStars}/${MAX_STARS}</div></div>
+<div class="stat"><div class="sl">Sectores</div><div class="sv">${SECTORS.length}/${SECTORS.length}</div></div></div>
+<div class="ft">IES Martín Rivero · Ronda · 2025-2026<br><em>Archivo → Imprimir → Guardar como PDF</em></div>
+<script>setTimeout(()=>window.print(),400)<\/script></body></html>`);
+  w.document.close();
+}
+function hexRGB(hex){return[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];}
+
+/* ========== BOOT ========== */
+document.addEventListener('DOMContentLoaded',()=>{
+  initStars();
+  // Set dynamic counts
+  const isc=document.getElementById('introSecCnt');if(isc)isc.textContent=SECTORS.length;
+  const hst=document.getElementById('hSecTotal');if(hst)hst.textContent=SECTORS.length;
+  const ni=document.getElementById('nameInput'),bl=document.getElementById('btnLaunch');
+  ni.addEventListener('input',()=>{bl.disabled=ni.value.trim().length===0;});
+  ni.addEventListener('keydown',e=>{if(e.key==='Enter'&&!bl.disabled)launch();});
+  // Enter key on answer input
+  document.getElementById('ainp').addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!document.getElementById('bcheck').disabled)checkInput();
+  });
+});
+</script>
+</body>
+</html>
